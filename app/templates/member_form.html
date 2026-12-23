@@ -2,7 +2,7 @@
 {% block title %}{{ 'Add' if is_new else 'Edit' }} member{% endblock %}
 {% block content %}
 <h1>{{ 'Add' if is_new else 'Edit' }} member</h1>
-<form class="panel fields" method="post">
+<form class="fields" method="post">
   <label>First name <input name="first_name" maxlength="50" value="{{ member.first_name or '' }}" required></label>
   <label>Last name <input name="last_name" maxlength="50" value="{{ member.last_name or '' }}" required></label>
   <label>Email <input type="email" name="email" maxlength="100" value="{{ member.email or '' }}" required></label>

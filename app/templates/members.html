@@ -1,20 +1,24 @@
 {% extends "base.html" %}
 {% block title %}Members{% endblock %}
 {% block content %}
-<div class="head"><h1>Members</h1><a class="button" href="{{ url_for('members.create') }}">Add member</a></div>
+<div class="head">
+  <h1>Members</h1>
+  <a class="button" href="{{ url_for('members.create') }}">Add member</a>
+</div>
 <form class="search" method="get">
   <input type="search" name="q" value="{{ search }}" placeholder="Name, email or number" aria-label="Search members">
   <button class="quiet">Search</button>
 </form>
 {% if members %}
 <div class="table"><table>
-  <thead><tr><th>Name</th><th>Type</th><th>Number</th><th>Department / job</th><th>Email</th><th>Phone</th><th></th></tr></thead>
+  <thead><tr><th>Name</th><th>Card</th><th>Department or job</th><th>Contact</th><th></th></tr></thead>
   <tbody>
   {% for m in members %}
   <tr>
-    <td>{{ m.first_name }} {{ m.last_name }}</td>
-    <td>{{ m.member_type|capitalize }}</td><td>{{ m.number }}</td><td>{{ m.detail }}</td>
-    <td>{{ m.email }}</td><td>{{ m.phone or '–' }}</td>
+    <td class="main">{{ m.first_name }} {{ m.last_name }}</td>
+    <td>{{ m.number }}<small>{{ m.member_type|capitalize }}</small></td>
+    <td>{{ m.detail }}</td>
+    <td>{{ m.email }}<small>{{ m.phone or 'No phone' }}</small></td>
     <td class="actions">
       <a href="{{ url_for('members.edit', member_id=m.member_id) }}">Edit</a>
       <form method="post" action="{{ url_for('members.delete', member_id=m.member_id) }}" onsubmit="return confirm('Delete this member?')">
@@ -25,5 +29,5 @@
   {% endfor %}
   </tbody>
 </table></div>
-{% else %}<p class="empty">No members found.</p>{% endif %}
+{% else %}<p class="empty">Nobody matches “{{ search }}”. Try part of a name or a card number.</p>{% endif %}
 {% endblock %}
