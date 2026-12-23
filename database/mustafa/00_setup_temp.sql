@@ -16,3 +16,17 @@ CREATE TABLE members (
     first_name VARCHAR(50) NOT NULL,
     last_name  VARCHAR(50) NOT NULL
 );
+
+INSERT INTO publishers (publisher_id, name) VALUES
+    (1, 'Mavi Kalem Yayınları'),
+    (2, 'Çınar Kitap'),
+    (3, 'Kuzey Yayınevi'),
+    (4, 'Academic Tech Press');
+
+INSERT INTO members (member_id, first_name, last_name) VALUES
+    (1, 'Ayşe', 'Demir'),
+    (2, 'Mehmet', 'Kaya'),
+    (3, 'Zeynep', 'Şahin'),
+    (4, 'Can', 'Yıldız'),
+    (5, 'Elif', 'Aydın'),
+    (6, 'Burak', 'Çelik');
