@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block title %}Loans{% endblock %}
+{% block content %}
+<h1>Loans</h1>
+<form class="panel lend" method="post" action="{{ url_for('loans.borrow') }}">
+  <label>Member
+    <select name="member_id" required>
+      <option value="">Choose a member</option>
+      {% for m in members %}
+      <option value="{{ m.member_id }}" {% if m.active >= max_loans %}disabled{% endif %}>{{ m.first_name }} {{ m.last_name }} ({{ m.active }}/{{ max_loans }})</option>
+      {% endfor %}
+    </select>
+  </label>
+  <label>Available copy
+    <select name="copy_id" required>
+      <option value="">Choose a copy</option>
+      {% for c in copies %}<option value="{{ c.copy_id }}">{{ c.title }} · {{ c.barcode }}</option>
+      {% endfor %}
+    </select>
+  </label>
+  <button>Lend book</button>
+</form>
+<div class="tabs">
+  {% for key, label in [('active', 'On loan'), ('overdue', 'Overdue'), ('all', 'All')] %}
+  <a href="{{ url_for('loans.index', show=key) }}" {% if show == key %}aria-current="true"{% endif %}>{{ label }}</a>
+  {% endfor %}
+</div>
+{% if loans %}
+<div class="table"><table>
+  <thead><tr><th>Member</th><th>Book</th><th>Copy</th><th>Lent</th><th>Due</th><th>Status</th><th></th></tr></thead>
+  <tbody>
+  {% for l in loans %}
+  <tr>
+    <td>{{ l.first_name }} {{ l.last_name }}</td><td>{{ l.title }}</td><td>{{ l.barcode }}</td>
+    <td>{{ l.loan_date }}</td><td>{{ l.due_date }}</td>
+    <td>{% if l.return_date %}Returned {{ l.return_date }}{% if l.days_late %} <span class="late">({{ l.days_late }} days late)</span>{% endif %}
+        {% elif l.days_late %}<span class="late">{{ l.days_late }} days late</span>
+        {% else %}On loan{% endif %}</td>
+    <td class="actions">{% if not l.return_date %}
+      <form method="post" action="{{ url_for('loans.return_book', loan_id=l.loan_id) }}"><button class="quiet">Return</button></form>{% endif %}</td>
+  </tr>
+  {% endfor %}
+  </tbody>
+</table></div>
+{% else %}<p class="empty">No loans to show.</p>{% endif %}
+{% endblock %}

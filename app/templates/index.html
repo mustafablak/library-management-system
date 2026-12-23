@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}Home{% endblock %}
+{% block content %}
+<h1>Today at the library</h1>
+<dl class="stats">
+  <div><dt>Members</dt><dd>{{ stats.members }}</dd></div>
+  <div><dt>Books on loan</dt><dd>{{ stats.active_loans }}</dd></div>
+  <div><dt>Overdue</dt><dd {% if stats.overdue %}class="late"{% endif %}>{{ stats.overdue }}</dd></div>
+  <div><dt>Unpaid fines</dt><dd>{{ stats.unpaid }} TL</dd></div>
+</dl>
+<h2>Overdue books</h2>
+{% if overdue %}
+<div class="table"><table>
+  <thead><tr><th>Member</th><th>Book</th><th>Due</th><th class="num">Days late</th><th class="num">Fine so far</th></tr></thead>
+  <tbody>
+  {% for row in overdue %}
+  <tr><td>{{ row.member_name }}</td><td>{{ row.title }}</td><td>{{ row.due_date }}</td>
+      <td class="num late">{{ row.days_late }}</td><td class="num">{{ row.current_fine }} TL</td></tr>
+  {% endfor %}
+  </tbody>
+</table></div>
+{% else %}<p class="empty">No overdue books.</p>{% endif %}
+{% endblock %}
