@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}Fines{% endblock %}
+{% block content %}
+<h1>{% if total %}{{ total }} TL to collect{% else %}All fines are paid{% endif %}</h1>
+<div class="tabs">
+  <a href="{{ url_for('fines.index') }}" {% if show == 'unpaid' %}aria-current="true"{% endif %}>Unpaid</a>
+  <a href="{{ url_for('fines.index', show='all') }}" {% if show == 'all' %}aria-current="true"{% endif %}>Everything</a>
+</div>
+{% if fines %}
+<div class="table"><table>
+  <thead><tr><th>Member</th><th>Book</th><th class="num">Fine</th><th></th></tr></thead>
+  <tbody>
+  {% for f in fines %}
+  <tr>
+    <td class="main">{{ f.first_name }} {{ f.last_name }}</td>
+    <td>{{ f.title }}<small>{{ f.days_late|days }} late</small></td>
+    <td class="num main">{{ f.amount }} TL</td>
+    <td class="actions">{% if f.paid_date %}Paid {{ f.paid_date|day }}{% else %}
+      <form method="post" action="{{ url_for('fines.pay', fine_id=f.fine_id) }}"><button class="quiet">Mark as paid</button></form>{% endif %}</td>
+  </tr>
+  {% endfor %}
+  </tbody>
+</table></div>
+{% else %}<p class="empty">No fines to show.</p>{% endif %}
+{% endblock %}

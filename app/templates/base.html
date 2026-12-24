@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}{% endblock %} · Library</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <header>
+    <a class="brand" href="{{ url_for('index') }}">Library</a>
+    <nav>
+      {% set page = request.blueprint %}
+      <a href="{{ url_for('index') }}" {% if request.endpoint == 'index' %}aria-current="page"{% endif %}>Shelf</a>
+      {# Mustafa: add Books, Search and Reservations links here #}
+      <a href="{{ url_for('members.index') }}" {% if page == 'members' %}aria-current="page"{% endif %}>Members</a>
+      <a href="{{ url_for('loans.index') }}" {% if page == 'loans' %}aria-current="page"{% endif %}>Loans</a>
+      <a href="{{ url_for('fines.index') }}" {% if page == 'fines' %}aria-current="page"{% endif %}>Fines</a>
+    </nav>
+  </header>
+  <main>
+    {% for category, message in get_flashed_messages(with_categories=true) %}
+    <p class="flash {{ category }}" role="status">{{ message }}</p>
+    {% endfor %}
+    {% block content %}{% endblock %}
+  </main>
+</body>
+</html>

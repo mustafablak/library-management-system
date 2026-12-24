@@ -1,0 +1,98 @@
+/* Fonts are stored in the project, so the site also works without internet. */
+@font-face { font-display: swap; font-family: Bricolage; font-weight: 200 800; src: url(fonts/bricolage-latin.woff2); }
+@font-face { font-display: swap; font-family: Bricolage; font-weight: 200 800; src: url(fonts/bricolage-latin-ext.woff2); unicode-range: U+0100-02FF, U+1E00-1EFF, U+20A0-20CF; }
+@font-face { font-display: swap; font-family: Atkinson; font-weight: 400; src: url(fonts/atkinson-latin-400.woff2); }
+@font-face { font-display: swap; font-family: Atkinson; font-weight: 400; src: url(fonts/atkinson-latin-ext-400.woff2); unicode-range: U+0100-02FF, U+1E00-1EFF, U+20A0-20CF; }
+@font-face { font-display: swap; font-family: Atkinson; font-weight: 700; src: url(fonts/atkinson-latin-700.woff2); }
+@font-face { font-display: swap; font-family: Atkinson; font-weight: 700; src: url(fonts/atkinson-latin-ext-700.woff2); unicode-range: U+0100-02FF, U+1E00-1EFF, U+20A0-20CF; }
+
+:root { color-scheme: dark; --ink: #e4e3de; --soft: #a3a6b0; --line: #343842; --paper: #181a20; --raised: #242730; --yellow: #f0c541; --late: #ff8f80; --dark: #17181c; }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--paper); color: var(--ink); font: 17px/1.5 Atkinson, "Segoe UI", sans-serif; }
+a { color: inherit; text-underline-offset: 3px; }
+a:hover { text-decoration-thickness: 2px; }
+:focus-visible { outline: 3px solid #8fb4ff; outline-offset: 2px; }
+h1, h2, .brand { font-family: Bricolage, "Segoe UI", sans-serif; }
+h1 { font-size: clamp(32px, 5vw, 52px); line-height: 1.08; font-weight: 700; letter-spacing: -.02em; margin: 0 0 32px; max-width: 18em; text-wrap: balance; }
+h2 { font-size: 24px; margin: 0 0 12px; }
+
+/* Header: the menu looks like the dividers in a card catalogue */
+header { background: var(--raised); padding: 20px 32px 0; display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 12px 32px; }
+.brand { color: var(--yellow); font-size: 34px; line-height: 1; font-weight: 800; letter-spacing: -.03em; text-decoration: none; padding-bottom: 18px; }
+nav { display: flex; gap: 4px; overflow-x: auto; }
+nav a { padding: 10px 18px; text-decoration: none; border-radius: 8px 8px 0 0; }
+nav a:hover { background: #333743; }
+nav a[aria-current] { background: var(--paper); color: var(--yellow); font-weight: 700; }
+main { max-width: 1180px; margin: 0 auto; padding: 48px 32px 80px; }
+
+/* Shelf: one item is one physical copy, a gap is a copy that is out */
+.shelf { list-style: none; margin: 0 0 56px; padding: 0; display: flex; flex-wrap: wrap; row-gap: 28px;
+  background: repeating-linear-gradient(transparent 0 270px, #6b6f7b 270px 278px, transparent 278px 306px); }
+.shelf li { height: 278px; padding-bottom: 8px; flex: 1 0 50px; max-width: 72px; display: flex; flex-direction: column; justify-content: flex-end; position: relative; }
+.spine { writing-mode: vertical-rl; display: flex; flex-direction: column; justify-content: center; width: 100%; height: 250px; padding: 14px 4px 44px; line-height: 1.15; font-size: 15px; overflow: hidden; }
+.book .spine { font-family: Bricolage, sans-serif; font-weight: 600; background: var(--cloth); color: var(--on, #fff); border-right: 1px solid var(--paper); transition: transform .15s; }
+.book:hover .spine { transform: translateY(-8px); }
+.size-1 .spine { height: 232px; } .size-2 .spine { height: 262px; } .size-3 .spine { height: 240px; }
+.tag { position: absolute; bottom: 18px; left: 5px; right: 6px; background: #e4e3de; color: var(--dark); text-align: center; font-size: 12px; line-height: 20px; pointer-events: none; }
+.cloth-0 { --cloth: #3a55b4; } .cloth-1 { --cloth: #d995a3; --on: var(--dark); } .cloth-2 { --cloth: #2a7358; }
+.cloth-3 { --cloth: #7d3d6c; } .cloth-4 { --cloth: #92b9d2; --on: var(--dark); } .cloth-5 { --cloth: #d06c3c; --on: var(--dark); }
+.gap .spine { font-size: 14px; color: var(--soft); border: 1px dashed #6b6f7b; border-bottom: 0; padding-bottom: 10px; display: block; }
+.gap strong { display: block; color: var(--ink); }
+.is-late .spine { color: var(--late); border: 2px solid var(--late); border-bottom: 0; }
+
+.columns { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); gap: 40px 64px; }
+.notes { list-style: none; padding: 0; margin: 0 0 16px; }
+.notes li { padding: 12px 0; border-top: 1px solid var(--line); }
+
+.head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 16px; margin-bottom: 28px; }
+.head h1 { margin: 0; }
+h1 .late { display: block; }
+.late { color: var(--late); }
+.empty { color: var(--soft); }
+
+.table { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; }
+th, td { padding: 14px 24px 14px 0; text-align: left; vertical-align: top; white-space: nowrap; }
+th { font-weight: 400; color: var(--soft); font-size: 15px; padding-block: 8px; border-bottom: 2px solid #6b6f7b; }
+td { border-bottom: 1px solid var(--line); }
+td small { display: block; font-size: 15px; color: var(--soft); }
+td small.late { color: var(--late); font-weight: 700; }
+.main { font-weight: 700; }
+.main small { font-weight: 400; }
+.num { text-align: right; font-variant-numeric: tabular-nums; }
+.actions { text-align: right; padding-right: 0; color: var(--soft); }
+.actions a { color: var(--ink); }
+.actions form { display: inline; margin-left: 14px; }
+
+input, select { font: inherit; height: 44px; padding: 0 12px; border: 1px solid #747986; border-radius: 4px; background: var(--raised); color: var(--ink); width: 100%; min-width: 0; }
+select:disabled { background: var(--paper); color: var(--soft); }
+button, .button { font: 700 16px/1 Atkinson, "Segoe UI", sans-serif; height: 44px; padding: 0 20px; border: 1px solid var(--yellow); border-radius: 4px; background: var(--yellow); color: var(--dark); cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; white-space: nowrap; }
+button:hover, .button:hover { background: #ffdb6b; }
+button.quiet { background: transparent; color: var(--ink); border-color: #747986; }
+button.quiet:hover { background: var(--yellow); color: var(--dark); }
+.actions button.quiet { height: 36px; padding: 0 14px; }
+button.link, button.link:hover { border: 0; background: none; color: var(--late); padding: 0; height: auto; font-weight: 400; text-decoration: underline; text-underline-offset: 3px; }
+
+.search { display: flex; gap: 8px; max-width: 460px; margin-bottom: 28px; }
+/* The lending form reads like a sentence: Lend [book] to [member] for 14 days. */
+.lend { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; margin-bottom: 44px; font-size: 20px; }
+.lend label { display: flex; align-items: center; gap: 14px; flex: 1 1 280px; }
+.lend select { font-size: 17px; }
+.fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: 20px 28px; max-width: 720px; }
+.fields label { display: grid; gap: 4px; }
+.buttons { grid-column: 1 / -1; display: flex; gap: 20px; align-items: center; margin-top: 8px; }
+.tabs { display: flex; gap: 24px; margin-bottom: 16px; }
+.tabs a { text-decoration: none; color: var(--soft); padding: 2px 0; border-bottom: 3px solid transparent; }
+.tabs a:hover { color: var(--ink); }
+.tabs a[aria-current] { color: var(--ink); font-weight: 700; border-color: var(--yellow); }
+
+.flash { margin: 0 0 32px; padding: 12px 16px; background: #1f3d31; }
+.flash.warning { background: #473a14; }
+.flash.error { background: #4d2622; }
+
+@media (max-width: 640px) {
+  header { padding: 16px 16px 0; } .brand { padding-bottom: 4px; }
+  nav a { padding: 10px 13px; }
+  main { padding: 32px 16px 56px; }
+}
+@media (prefers-reduced-motion: reduce) { .book .spine { transition: none; } }

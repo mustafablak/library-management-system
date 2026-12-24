@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block title %}Loans{% endblock %}
+{% block content %}
+<h1>Loans</h1>
+<form class="lend" method="post" action="{{ url_for('loans.borrow') }}">
+  <label>Lend
+    <select name="copy_id" required>
+      <option value="">a book</option>
+      {% for c in copies %}<option value="{{ c.copy_id }}">{{ c.title }} ({{ c.barcode }})</option>
+      {% endfor %}
+    </select>
+  </label>
+  <label>to
+    <select name="member_id" required>
+      <option value="">a member</option>
+      {% for m in members %}
+      <option value="{{ m.member_id }}" {% if m.active >= max_loans %}disabled{% endif %}>{{ m.first_name }} {{ m.last_name }} (has {{ m.active }} of {{ max_loans }})</option>
+      {% endfor %}
+    </select>
+  </label>
+  <span>for 14 days.</span>
+  <button>Lend book</button>
+</form>
+<div class="tabs">
+  {% for key, label in [('active', 'Out now'), ('overdue', 'Overdue'), ('all', 'Everything')] %}
+  <a href="{{ url_for('loans.index', show=key) }}" {% if show == key %}aria-current="true"{% endif %}>{{ label }}</a>
+  {% endfor %}
+</div>
+{% if loans %}
+<div class="table"><table>
+  <thead><tr><th>Book</th><th>Member</th><th>Borrowed</th><th>Due</th><th></th></tr></thead>
+  <tbody>
+  {% for l in loans %}
+  <tr>
+    <td class="main">{{ l.title }}<small>{{ l.barcode }}</small></td>
+    <td>{{ l.first_name }} {{ l.last_name }}</td>
+    <td>{{ l.loan_date|day }}</td>
+    <td>{{ l.due_date|day }}{% if l.days_late %}<small class="late">{{ l.days_late|days }} late</small>{% endif %}</td>
+    <td class="actions">{% if l.return_date %}Returned {{ l.return_date|day }}{% else %}
+      <form method="post" action="{{ url_for('loans.return_book', loan_id=l.loan_id) }}"><button class="quiet">Return</button></form>{% endif %}</td>
+  </tr>
+  {% endfor %}
+  </tbody>
+</table></div>
+{% else %}<p class="empty">{{ 'Nothing is overdue.' if show == 'overdue' else 'No loans yet.' }}</p>{% endif %}
+{% endblock %}

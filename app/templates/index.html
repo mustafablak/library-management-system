@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block title %}Shelf{% endblock %}
+{% block content %}
+<h1>
+  {{ stats.active_loans }} {{ 'book is' if stats.active_loans == 1 else 'books are' }} out.
+  {% if stats.overdue %}<span class="late">{{ stats.overdue }} should be back by now.</span>
+  {% else %}None of them are late.{% endif %}
+</h1>
+
+<ul class="shelf">
+  {% for c in shelf %}
+  {% if c.status == 'available' %}
+  <li class="book cloth-{{ c.book_id % 6 }} size-{{ c.book_id % 4 }}">
+    <span class="spine">{{ c.title }}</span><span class="tag">{{ c.barcode[-4:] }}</span>
+  </li>
+  {% elif c.due_date %}
+  <li class="gap {% if c.days_late > 0 %}is-late{% endif %}">
+    <span class="spine"><strong>{{ c.title }}</strong>
+      {{ c.first_name }} {{ c.last_name }}, {% if c.days_late > 0 %}{{ c.days_late|days }} late{% else %}due {{ c.due_date|day }}{% endif %}</span>
+  </li>
+  {% else %}
+  <li class="gap"><span class="spine"><strong>{{ c.title }}</strong> {{ c.status|replace('_', ' ') }}</span></li>
+  {% endif %}
+  {% endfor %}
+</ul>
+
+<div class="columns">
+  <section>
+    <h2>Waiting for these</h2>
+    {% if overdue %}
+    <ul class="notes">
+      {% for row in overdue %}
+      <li><strong>{{ row.member_name }}</strong> still has <strong>{{ row.title }}</strong>.
+        It was due on {{ row.due_date|day }}, <span class="late">{{ row.days_late|days }} ago</span>.
+        The fine is {{ row.current_fine }} TL so far.</li>
+      {% endfor %}
+    </ul>
+    <a href="{{ url_for('loans.index', show='overdue') }}">Go to overdue loans</a>
+    {% else %}<p class="empty">Every borrowed book is still on time.</p>{% endif %}
+  </section>
+  <section>
+    <h2>At the desk</h2>
+    <ul class="notes">
+      <li><strong>{{ stats.unpaid }} TL</strong> in fines has not been paid. <a href="{{ url_for('fines.index') }}">See fines</a></li>
+      <li><strong>{{ stats.members }} people</strong> have a library card. <a href="{{ url_for('members.index') }}">See members</a></li>
+    </ul>
+  </section>
+</div>
+{% endblock %}
