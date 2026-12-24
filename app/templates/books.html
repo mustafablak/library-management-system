@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block title %}Books{% endblock %}
+{% block content %}
+<div class="head">
+  <h1>Books</h1>
+  <a class="button" href="{{ url_for('books.create') }}">Add book</a>
+</div>
+<form class="search wide" method="get">
+  <select name="field" aria-label="Search in">
+    {% for key, label in [('all', 'Everything'), ('title', 'Title'), ('author', 'Author'), ('category', 'Category'), ('isbn', 'ISBN')] %}
+    <option value="{{ key }}" {% if field == key %}selected{% endif %}>{{ label }}</option>
+    {% endfor %}
+  </select>
+  <input type="search" name="q" value="{{ search }}" placeholder="Search books" aria-label="Search books">
+  <button class="quiet">Search</button>
+</form>
+{% if books %}
+<div class="table"><table>
+  <thead><tr><th>Book</th><th>Category</th><th>Publisher</th><th>On the shelf</th><th></th></tr></thead>
+  <tbody>
+  {% for b in books %}
+  <tr>
+    <td class="main wrap">{{ b.title }}{% if b.publication_year %} ({{ b.publication_year }}){% endif %}<small>{{ b.authors }}</small></td>
+    <td>{{ b.category }}</td>
+    <td>{{ b.publisher }}<small>{{ b.isbn }}</small></td>
+    <td>{% if b.available %}{{ b.available }} of {{ b.copies }}{% else %}<span class="late">None of {{ b.copies }}</span>{% endif %}</td>
+    <td class="actions">
+      <a href="{{ url_for('books.edit', book_id=b.book_id) }}">Edit</a>
+      <form method="post" action="{{ url_for('books.delete', book_id=b.book_id) }}" onsubmit="return confirm('Delete this book?')">
+        <button class="link">Delete</button>
+      </form>
+    </td>
+  </tr>
+  {% endfor %}
+  </tbody>
+</table></div>
+{% elif search %}<p class="empty">No book matches “{{ search }}”. Try part of the title or the author's name.</p>
+{% else %}<p class="empty">There are no books yet.</p>{% endif %}
+{% endblock %}

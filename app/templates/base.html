@@ -12,7 +12,8 @@
     <nav>
       {% set page = request.blueprint %}
       <a href="{{ url_for('index') }}" {% if request.endpoint == 'index' %}aria-current="page"{% endif %}>Shelf</a>
-      {# Mustafa: add Books, Search and Reservations links here #}
+      <a href="{{ url_for('books.index') }}" {% if page == 'books' %}aria-current="page"{% endif %}>Books</a>
+      {# Mustafa: add the Reservations link here #}
       <a href="{{ url_for('members.index') }}" {% if page == 'members' %}aria-current="page"{% endif %}>Members</a>
       <a href="{{ url_for('loans.index') }}" {% if page == 'loans' %}aria-current="page"{% endif %}>Loans</a>
       <a href="{{ url_for('fines.index') }}" {% if page == 'fines' %}aria-current="page"{% endif %}>Fines</a>

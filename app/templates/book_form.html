@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% block title %}{{ 'Add' if is_new else 'Edit' }} book{% endblock %}
+{% block content %}
+<h1>{{ 'Add' if is_new else 'Edit' }} book</h1>
+<form class="fields" method="post">
+  <label>Title <input name="title" maxlength="255" value="{{ book.title or '' }}" required></label>
+  <label>Authors (separate with commas) <input name="authors" value="{{ book.authors or '' }}" required></label>
+  <label>ISBN (13 digits) <input name="isbn" maxlength="17" inputmode="numeric" value="{{ book.isbn or '' }}" required></label>
+  <label>Publication year (optional) <input type="number" name="publication_year" min="1000" max="2100" value="{{ book.publication_year or '' }}"></label>
+  <label>Publisher
+    <select name="publisher_id" required>
+      <option value="">Choose</option>
+      {% for p in publishers %}<option value="{{ p.publisher_id }}" {% if p.publisher_id|string == book.publisher_id|string %}selected{% endif %}>{{ p.name }}</option>
+      {% endfor %}
+    </select>
+  </label>
+  <label>Category
+    <select name="category_id" required>
+      <option value="">Choose</option>
+      {% for c in categories %}<option value="{{ c.category_id }}" {% if c.category_id|string == book.category_id|string %}selected{% endif %}>{{ c.name }}</option>
+      {% endfor %}
+    </select>
+  </label>
+  {% if is_new %}
+  <label>Number of copies <input type="number" name="copies" min="1" max="20" value="{{ book.copies or 1 }}" required></label>
+  {% endif %}
+  <div class="buttons"><button>Save</button> <a href="{{ url_for('books.index') }}">Cancel</a></div>
+</form>
+{% if not is_new %}
+<section class="copies">
+  <div class="head">
+    <h2>Copies</h2>
+    <form method="post" action="{{ url_for('books.add_copy', book_id=book.book_id) }}"><button class="quiet">Add copy</button></form>
+  </div>
+  {% if copies %}
+  <div class="table"><table>
+    <thead><tr><th>Barcode</th><th>Status</th><th></th></tr></thead>
+    <tbody>
+    {% for c in copies %}
+    <tr>
+      <td class="main">{{ c.barcode }}</td>
+      <td>{{ c.status|replace('_', ' ')|capitalize }}</td>
+      <td class="actions">
+        {% if c.status == 'on_loan' %}Return it on the Loans screen{% else %}
+        {% for s in statuses if s != c.status %}
+        <form method="post" action="{{ url_for('books.change_copy', book_id=book.book_id, copy_id=c.copy_id) }}">
+          <input type="hidden" name="status" value="{{ s }}"><button class="quiet">Mark {{ s if s != 'maintenance' else 'as in maintenance' }}</button>
+        </form>
+        {% endfor %}{% endif %}
+      </td>
+    </tr>
+    {% endfor %}
+    </tbody>
+  </table></div>
+  {% else %}<p class="empty">This book has no copies yet.</p>{% endif %}
+</section>
+{% endif %}
+{% endblock %}

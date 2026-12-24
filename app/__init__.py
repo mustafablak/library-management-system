@@ -23,12 +23,13 @@ def create_app():
         return f"{count} day" if count == 1 else f"{count} days"
 
     # Each screen is a separate blueprint.
-    from . import fines, loans, members
+    from . import books, fines, loans, members
+    app.register_blueprint(books.bp)
     app.register_blueprint(members.bp)
     app.register_blueprint(loans.bp)
     app.register_blueprint(fines.bp)
-    # Mustafa: import and register books, search and reservations here,
-    # then add their links to the menu in templates/base.html
+    # Mustafa: import and register reservations here,
+    # then add its link to the menu in templates/base.html
 
     @app.route("/")
     def index():
