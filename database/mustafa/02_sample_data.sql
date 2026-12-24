@@ -1,5 +1,5 @@
 -- Sample data for Mustafa's tables
--- Run after 00_setup_temp.sql and 01_tables.sql
+-- Run after 01_tables.sql and ilke/03_sample_members.sql
 -- ISBN numbers and publisher matches are made up for testing.
 
 USE library_db;
