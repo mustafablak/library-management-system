@@ -1,0 +1,4 @@
+{% macro cover(book) %}
+<div class="cover cloth-{{ book.book_id % 6 }}"><strong>{{ book.title }}</strong><span>{{ book.authors }}</span></div>
+{% endmacro %}
+{% macro stars(n) %}<span class="stars" role="img" aria-label="{{ n }} out of 5 stars">{{ '★' * n }}{{ '☆' * (5 - n) }}</span>{% endmacro %}

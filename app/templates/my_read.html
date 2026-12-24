@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% from "_macros.html" import cover, stars %}
+{% block title %}Books I’ve read{% endblock %}
+{% block content %}
+<h1>{% if books %}You have read {{ books|length }} {{ 'book' if books|length == 1 else 'books' }} from this library.{% else %}Your reading list starts here.{% endif %}</h1>
+{% if books %}
+<ul class="readings">
+  {% for b in books %}
+  <li>
+    {{ cover(b) }}
+    <div>
+      <p>Returned {{ b.finished|day }}{% if b.times > 1 %}, read {{ b.times }} times{% endif %}</p>
+      {% if b.rating %}<p>{{ stars(b.rating) }}</p>{% if b.comment %}<p>{{ b.comment }}</p>{% endif %}{% endif %}
+      <details {% if not b.rating %}open{% endif %}>
+        <summary>{{ 'Change my review' if b.rating else 'How was it?' }}</summary>
+        <form method="post" action="{{ url_for('my.review', book_id=b.book_id) }}">
+          <select name="rating" aria-label="Stars" required>
+            <option value="">Stars</option>
+            {% for n in range(5, 0, -1) %}<option value="{{ n }}" {% if b.rating == n %}selected{% endif %}>{{ '★' * n }}</option>{% endfor %}
+          </select>
+          <input name="comment" maxlength="300" value="{{ b.comment or '' }}" placeholder="A short comment (optional)" aria-label="Comment">
+          <button class="quiet">Save</button>
+        </form>
+      </details>
+    </div>
+  </li>
+  {% endfor %}
+</ul>
+{% else %}<p class="empty">Books appear here after you return them.</p>{% endif %}
+{% endblock %}

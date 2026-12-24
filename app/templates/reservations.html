@@ -34,7 +34,7 @@
     <td class="main wrap">{{ r.title }}</td>
     <td>{{ r.first_name }} {{ r.last_name }}</td>
     <td>{{ r.reservation_date|day }}</td>
-    <td>{% if r.status == 'ready' %}<strong>Ready</strong><small>Kept for this member</small>
+    <td>{% if r.status == 'ready' %}<strong>Ready</strong><small>{% if r.ready_until %}Kept until {{ r.ready_until|hour }}{% else %}Kept for this member{% endif %}</small>
       {% elif r.status == 'waiting' %}Waiting<small>Number {{ r.place }} in line</small>
       {% else %}{{ r.status|capitalize }}{% endif %}</td>
     <td class="actions">

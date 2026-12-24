@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}Reports{% endblock %}
+{% block content %}
+<h1>{% if books %}What people really read{% else %}No loans yet{% endif %}</h1>
+<div class="columns">
+  <section>
+    <h2>Most borrowed</h2>
+    <table><thead><tr><th>Place</th><th>Book</th><th class="num">Loans</th></tr></thead><tbody>
+    {% for b in books %}<tr><td>{{ b.place }}</td><td class="main wrap">{{ b.title }}</td><td class="num">{{ b.loans }}</td></tr>{% endfor %}
+    </tbody></table>
+  </section>
+  <section>
+    <h2>Loans by category</h2>
+    {% set top = (categories|map(attribute='loans')|max) or 1 %}
+    <dl class="bars">
+    {% for c in categories %}<dt>{{ c.name }}</dt><dd><i class="cloth-{{ loop.index0 % 6 }}" style="width:{{ (c.loans / top * 80)|round }}%"></i>{{ c.loans }}</dd>{% endfor %}
+    </dl>
+  </section>
+  <section>
+    <h2>Busiest readers</h2>
+    <table><thead><tr><th>Member</th><th class="num">Loans</th><th class="num">Late</th></tr></thead><tbody>
+    {% for r in readers %}<tr><td class="main">{{ r.first_name }} {{ r.last_name }}</td><td class="num">{{ r.loans }}</td><td class="num {% if r.late %}late{% endif %}">{{ r.late }}</td></tr>{% endfor %}
+    </tbody></table>
+  </section>
+  <section>
+    <h2>Best rated</h2>
+    {% if rated %}<table><thead><tr><th>Book</th><th class="num">Stars</th><th class="num">Reviews</th></tr></thead><tbody>
+    {% for r in rated %}<tr><td class="main wrap">{{ r.title }}</td><td class="num">{{ r.stars }} ★</td><td class="num">{{ r.review_count }}</td></tr>{% endfor %}
+    </tbody></table>{% else %}<p class="empty">No reviews yet.</p>{% endif %}
+  </section>
+</div>
+{% endblock %}

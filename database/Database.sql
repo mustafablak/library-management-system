@@ -400,6 +400,230 @@ END$$
 
 DELIMITER ;
 
+-- ===== ilke/07_portal.sql =====
+
+-- Tables for the login system and book reviews
+-- Requires: all other tables and sample data
+
+USE library_db;
+
+-- One login account. The admin has no member row; every member account has one.
+-- Passwords are never stored, only their hash.
+CREATE TABLE users (
+    user_id       INT AUTO_INCREMENT PRIMARY KEY,
+    username      VARCHAR(50)  NOT NULL UNIQUE,
+    password_hash VARCHAR(255) NOT NULL,
+    role          VARCHAR(10)  NOT NULL,
+    member_id     INT UNIQUE,
+    CONSTRAINT chk_users_role CHECK (
+        (role = 'admin'  AND member_id IS NULL) OR
+        (role = 'member' AND member_id IS NOT NULL)),
+    CONSTRAINT fk_users_member FOREIGN KEY (member_id)
+        REFERENCES members (member_id) ON DELETE CASCADE
+);
+
+-- Many-to-many between members and books: one review per member and book
+CREATE TABLE reviews (
+    member_id INT     NOT NULL,
+    book_id   INT     NOT NULL,
+    rating    TINYINT NOT NULL,
+    comment   VARCHAR(300),
+    PRIMARY KEY (member_id, book_id),
+    CONSTRAINT chk_reviews_rating CHECK (rating BETWEEN 1 AND 5),
+    CONSTRAINT fk_reviews_member FOREIGN KEY (member_id)
+        REFERENCES members (member_id) ON DELETE CASCADE,
+    CONSTRAINT fk_reviews_book FOREIGN KEY (book_id)
+        REFERENCES books (book_id) ON DELETE CASCADE
+);
+
+-- DEMO ACCOUNTS, for local testing only:
+--   admin                                      password: library-admin
+--   ayse, mehmet, zeynep, can,
+--   elif, burak, selin, emre                   password: reader-2026
+INSERT INTO users (username, password_hash, role, member_id) VALUES
+    ('admin', 'pbkdf2:sha256:1000000$BnxK7ICClJ8ePaXE$cc5d31c5bb21c488028c2f04183d79e9e6c6a6f446c78f18a6a39aefd353f18e', 'admin', NULL),
+    ('ayse', 'pbkdf2:sha256:1000000$9hDKRONY2EEvJyuR$573577736ecaa255b62dda7add273f05a2a8e9c42b245426b5c9ac6a32bfc38e', 'member', 1),
+    ('mehmet', 'pbkdf2:sha256:1000000$bI7P6smQ4cqqmdKH$d0cad24c0f7e73fdf28b35147ef41c7ac30bdf01efa08729ce0404be91c1db94', 'member', 2),
+    ('zeynep', 'pbkdf2:sha256:1000000$3j1ZDbg2ocsAhmHX$a19d82e9f5baaaaa823a5fb51c6a998e064f5b216c21d53e0faac7059733f1b8', 'member', 3),
+    ('can', 'pbkdf2:sha256:1000000$C9yIlm57Wr6HqHbS$f09ae9ac6fd014003178789a92447fd1227c3cd6de8bc6177d24c852754cdeaa', 'member', 4),
+    ('elif', 'pbkdf2:sha256:1000000$ykol3ibc9jfqcwzm$ac2acb8bb48d4e87a502b7805aa0ea6abad7a0d6271a494890ca52229a91ec3e', 'member', 5),
+    ('burak', 'pbkdf2:sha256:1000000$qAeFcm0dUOKVJsgw$0709637c22e3bb1b189b289d7fc46538beb478908497e3d8d25755f7b52fd4e4', 'member', 6),
+    ('selin', 'pbkdf2:sha256:1000000$AMSRN7dWEXqSBTUp$bd9ce1601aae588ec6aa6fcee8234045ec53651da4c7a8b968a29c64e7566be4', 'member', 7),
+    ('emre', 'pbkdf2:sha256:1000000$nbPz31KtSq0ikvW8$c9ade152f856ef6c01dd7550ca423508f3164bd90c1b495296d9c5bc3f81b673', 'member', 8);
+
+INSERT INTO reviews (member_id, book_id, rating, comment) VALUES
+    (1, 1,  5, 'I finished it in two days.'),
+    (2, 2,  4, NULL),
+    (3, 7,  5, 'Short, but you think about it for a long time.'),
+    (5, 5,  4, 'Slow start, great ending.');
+
+-- ===== ilke/08_catalogue_view_trigger.sql =====
+
+-- A ready book is kept for 3 hours: trigger, procedure and event
+-- Requires: all tables, sample data and mustafa/04_trigger.sql
+
+USE library_db;
+
+ALTER TABLE reservations ADD COLUMN ready_until DATETIME NULL;
+
+-- Whenever a reservation becomes 'ready', the 3 hours start.
+-- This is the only place where the 3 hours are written.
+DROP TRIGGER IF EXISTS trg_reservations_hold;
+
+DELIMITER //
+CREATE TRIGGER trg_reservations_hold
+BEFORE UPDATE ON reservations
+FOR EACH ROW
+BEGIN
+    IF OLD.status <> 'ready' AND NEW.status = 'ready' THEN
+        SET NEW.ready_until = NOW() + INTERVAL 3 HOUR;
+    END IF;
+END//
+
+-- Cancels the reservations whose time is over and calls the next member
+DROP PROCEDURE IF EXISTS expire_reservations//
+CREATE PROCEDURE expire_reservations()
+BEGIN
+    DECLARE v_reservation INT;
+    DECLARE v_book INT;
+    DECLARE EXIT HANDLER FOR SQLEXCEPTION
+    BEGIN
+        ROLLBACK;
+        RESIGNAL;
+    END;
+
+    START TRANSACTION;
+    expired: LOOP
+        SET v_reservation = NULL;
+        SELECT reservation_id, book_id INTO v_reservation, v_book
+        FROM reservations
+        WHERE status = 'ready' AND ready_until <= NOW()
+        ORDER BY ready_until, reservation_id
+        LIMIT 1
+        FOR UPDATE;
+
+        IF v_reservation IS NULL THEN
+            LEAVE expired;
+        END IF;
+
+        UPDATE reservations SET status = 'cancelled'
+        WHERE reservation_id = v_reservation;
+
+        UPDATE reservations SET status = 'ready'
+        WHERE book_id = v_book AND status = 'waiting'
+        ORDER BY reservation_date, reservation_id
+        LIMIT 1;
+    END LOOP;
+    COMMIT;
+END//
+DELIMITER ;
+
+-- MySQL runs the procedure every minute by itself
+DROP EVENT IF EXISTS evt_expire_reservations;
+CREATE EVENT evt_expire_reservations
+ON SCHEDULE EVERY 1 MINUTE
+DO CALL expire_reservations();
+
+-- The sample reservation that is already 'ready' gets its 3 hours now
+UPDATE reservations SET ready_until = NOW() + INTERVAL 3 HOUR WHERE reservation_id = 4;
+
+-- ===== ilke/09_audit_log.sql =====
+
+-- Audit log: who changed what, and when. Only triggers write to it.
+-- Requires: all tables. Run it after the sample data, so the log starts empty.
+
+USE library_db;
+
+-- There is no foreign key on purpose: the history must stay
+-- even after the member or the book is deleted.
+CREATE TABLE audit_log (
+    log_id      INT AUTO_INCREMENT PRIMARY KEY,
+    happened_at DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    username    VARCHAR(50)  NOT NULL,
+    action      VARCHAR(20)  NOT NULL,
+    table_name  VARCHAR(30)  NOT NULL,
+    row_id      INT          NOT NULL,
+    details     VARCHAR(400) NOT NULL
+);
+
+DELIMITER //
+
+-- The application writes the user name into @app_user for each request.
+-- Without it, the change came from MySQL itself (an event or Workbench).
+CREATE PROCEDURE write_log(p_action VARCHAR(20), p_table VARCHAR(30),
+                           p_row INT, p_details VARCHAR(400))
+BEGIN
+    INSERT INTO audit_log (username, action, table_name, row_id, details)
+    VALUES (COALESCE(@app_user, 'database'), p_action, p_table, p_row, p_details);
+END//
+
+CREATE TRIGGER trg_log_loan_insert AFTER INSERT ON loans FOR EACH ROW
+CALL write_log('lend', 'loans', NEW.loan_id,
+    CONCAT((SELECT CONCAT(b.title, ' (', c.barcode, ')') FROM book_copies c
+            JOIN books b ON b.book_id = c.book_id WHERE c.copy_id = NEW.copy_id),
+           ' to ', (SELECT CONCAT(first_name, ' ', last_name) FROM members
+                    WHERE member_id = NEW.member_id)))//
+
+CREATE TRIGGER trg_log_loan_update AFTER UPDATE ON loans FOR EACH ROW
+BEGIN
+    DECLARE v_book VARCHAR(300);
+    SELECT CONCAT(b.title, ' (', c.barcode, ')') INTO v_book FROM book_copies c
+    JOIN books b ON b.book_id = c.book_id WHERE c.copy_id = NEW.copy_id;
+    IF OLD.return_date IS NULL AND NEW.return_date IS NOT NULL THEN
+        CALL write_log('return', 'loans', NEW.loan_id, v_book);
+    ELSEIF OLD.due_date <> NEW.due_date THEN
+        CALL write_log('renew', 'loans', NEW.loan_id,
+                       CONCAT(v_book, ', due ', OLD.due_date, ' -> ', NEW.due_date));
+    END IF;
+END//
+
+CREATE TRIGGER trg_log_fine_insert AFTER INSERT ON fines FOR EACH ROW
+CALL write_log('fine', 'fines', NEW.fine_id, CONCAT(NEW.amount, ' TL for loan ', NEW.loan_id))//
+
+CREATE TRIGGER trg_log_fine_update AFTER UPDATE ON fines FOR EACH ROW
+BEGIN
+    IF OLD.paid_date IS NULL AND NEW.paid_date IS NOT NULL THEN
+        CALL write_log('pay', 'fines', NEW.fine_id, CONCAT(NEW.amount, ' TL'));
+    END IF;
+END//
+
+CREATE TRIGGER trg_log_reservation_insert AFTER INSERT ON reservations FOR EACH ROW
+CALL write_log('reserve', 'reservations', NEW.reservation_id,
+    CONCAT((SELECT title FROM books WHERE book_id = NEW.book_id), ' for ',
+           (SELECT CONCAT(first_name, ' ', last_name) FROM members
+            WHERE member_id = NEW.member_id)))//
+
+CREATE TRIGGER trg_log_reservation_update AFTER UPDATE ON reservations FOR EACH ROW
+BEGIN
+    IF OLD.status <> NEW.status THEN
+        CALL write_log(NEW.status, 'reservations', NEW.reservation_id,
+            CONCAT((SELECT title FROM books WHERE book_id = NEW.book_id), ' for ',
+                   (SELECT CONCAT(first_name, ' ', last_name) FROM members
+                    WHERE member_id = NEW.member_id), ', ', OLD.status, ' -> ', NEW.status));
+    END IF;
+END//
+
+CREATE TRIGGER trg_log_member_insert AFTER INSERT ON members FOR EACH ROW
+CALL write_log('add', 'members', NEW.member_id, CONCAT(NEW.first_name, ' ', NEW.last_name))//
+
+CREATE TRIGGER trg_log_member_delete AFTER DELETE ON members FOR EACH ROW
+CALL write_log('delete', 'members', OLD.member_id, CONCAT(OLD.first_name, ' ', OLD.last_name))//
+
+CREATE TRIGGER trg_log_book_insert AFTER INSERT ON books FOR EACH ROW
+CALL write_log('add', 'books', NEW.book_id, NEW.title)//
+
+CREATE TRIGGER trg_log_book_delete AFTER DELETE ON books FOR EACH ROW
+CALL write_log('delete', 'books', OLD.book_id, OLD.title)//
+
+-- Nobody can change the history
+CREATE TRIGGER trg_log_no_update BEFORE UPDATE ON audit_log FOR EACH ROW
+SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'The audit log cannot be changed'//
+
+CREATE TRIGGER trg_log_no_delete BEFORE DELETE ON audit_log FOR EACH ROW
+SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'The audit log cannot be deleted'//
+
+DELIMITER ;
+
 -- ===== mustafa/06_queries.sql =====
 
 -- Mustafa's queries: 5 INSERT, 3 UPDATE, 3 DELETE, 8 SELECT,

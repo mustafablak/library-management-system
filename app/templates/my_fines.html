@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}My fines{% endblock %}
+{% block content %}
+<h1>{% if unpaid %}You owe {{ unpaid }} TL.{% else %}You have no fines to pay.{% endif %}
+  {% if growing %}<span class="late">A late book is still counting.</span>{% endif %}</h1>
+{% if growing %}
+<ul class="notes wide">
+  {% for g in growing %}
+  <li><span><strong>{{ g.title }}</strong> is {{ g.days_late|days }} late. If you return it today, the fine is <strong class="late">{{ g.current_fine }} TL</strong>. It grows by 5 TL every day.</span></li>
+  {% endfor %}
+</ul>
+{% endif %}
+{% if fines %}
+<div class="table"><table>
+  <thead><tr><th>Book</th><th>Returned</th><th class="num">Fine</th><th></th></tr></thead>
+  <tbody>
+  {% for f in fines %}
+  <tr><td class="main">{{ f.title }}</td>
+    <td>{{ f.return_date|day }}{% if f.days_late > 0 %}<small>{{ f.days_late|days }} late</small>{% endif %}</td>
+    <td class="num main">{{ f.amount }} TL</td>
+    <td class="actions">{% if f.paid_date %}Paid {{ f.paid_date|day }}{% else %}<span class="late">Pay at the desk</span>{% endif %}</td></tr>
+  {% endfor %}
+  </tbody>
+</table></div>
+{% elif not growing %}<p class="empty">Bring your books back on time and this page stays empty.</p>{% endif %}
+{% endblock %}

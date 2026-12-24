@@ -66,7 +66,8 @@ def lend(member_id, copy_id):
     if active >= MAX_LOANS:
         return f"This member already has {MAX_LOANS} books."
 
-    # Keep one available copy for each 'ready' reservation of other members
+    # Keep one available copy for each 'ready' reservation of other members.
+    # A reservation is 'ready' for 3 hours; then the database cancels it.
     free = db.query_one("""
         SELECT (SELECT COUNT(*) FROM book_copies
                  WHERE book_id = %s AND status = 'available')
@@ -109,6 +110,7 @@ def return_book(loan_id):
 
     db.execute("UPDATE book_copies SET status = 'available'"
                " WHERE copy_id = (SELECT copy_id FROM loans WHERE loan_id = %s)", (loan_id,))
+    # The trigger trg_copy_available has now chosen the next reader
     db.commit()
 
     # The trigger trg_loans_late_return adds the fine; here we only read it
@@ -117,4 +119,14 @@ def return_book(loan_id):
         flash(f"Book returned late. Fine: {fine['amount']} TL.", "warning")
     else:
         flash("Book returned on time.", "success")
+    waiting = db.query_one("""
+        SELECT m.first_name, m.last_name, r.ready_until FROM loans l
+        JOIN book_copies c  ON c.copy_id = l.copy_id
+        JOIN reservations r ON r.book_id = c.book_id AND r.status = 'ready'
+        JOIN members m      ON m.member_id = r.member_id
+        WHERE l.loan_id = %s ORDER BY r.ready_until DESC LIMIT 1
+    """, (loan_id,))
+    if waiting:
+        flash(f"Keep this book for {waiting['first_name']} {waiting['last_name']}"
+              f" until {waiting['ready_until']:%H:%M}.", "warning")
     return redirect(url_for("loans.index"))

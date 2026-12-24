@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% from "_macros.html" import cover %}
+{% block title %}My shelf{% endblock %}
+{% block content %}
+{% set late = loans|selectattr('days_left', 'lt', 0)|list|length %}
+<h1>Hello {{ g.user.first_name }}.
+  {% if loans %}You have {{ loans|length }} {{ 'book' if loans|length == 1 else 'books' }} at home.
+  {% else %}You have no books at home.{% endif %}
+  {% if late %}<span class="late">{% if loans|length == 1 %}It is late.{% else %}{{ late }} {{ 'is' if late == 1 else 'are' }} late.{% endif %}</span>{% endif %}</h1>
+{% if loans %}
+<ul class="covers">
+  {% for l in loans %}
+  <li>
+    {{ cover(l) }}
+    {% if l.days_left < 0 %}<p class="late">{{ (-l.days_left)|days }} late<br>was due {{ l.due_date|day }}</p>
+    {% elif l.days_left == 0 %}<p>Due today</p>
+    {% else %}<p>{{ l.days_left|days }} left<br><span class="empty">due {{ l.due_date|day }}</span></p>{% endif %}
+    {% if l.days_left >= 0 %}
+      {% if l.renewed %}<p class="empty">Already renewed</p>{% else %}
+      <form method="post" action="{{ url_for('my.renew', loan_id=l.loan_id) }}"><button class="quiet">Renew 14 days</button></form>{% endif %}
+    {% endif %}
+  </li>
+  {% endfor %}
+</ul>
+{% else %}<p class="empty">Look in the <a href="{{ url_for('catalogue.index') }}">catalogue</a> for your next one.</p>{% endif %}
+
+<h2>Reserved for me</h2>
+{% if reservations %}
+<ul class="notes wide">
+  {% for r in reservations %}
+  <li><span><strong>{{ r.title }}</strong><br>
+    {% if r.status == 'ready' %}Ready. Pick it up at the desk{% if r.ready_until %} before <strong>{{ r.ready_until|hour }}</strong>{% endif %}.
+    {% elif r.place == 1 %}You are next in the queue.
+    {% else %}{{ r.place - 1 }} {{ 'person is' if r.place == 2 else 'people are' }} before you.{% endif %}</span>
+    <form method="post" action="{{ url_for('my.cancel', reservation_id=r.reservation_id) }}" onsubmit="return confirm('Cancel this reservation?')"><button class="link">Cancel</button></form></li>
+  {% endfor %}
+</ul>
+{% else %}<p class="empty">No reservations. If every copy of a book is out, you can reserve it in the catalogue.</p>{% endif %}
+{% endblock %}

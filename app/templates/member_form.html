@@ -17,6 +17,11 @@
   <label><span id="detail-label">Department</span> <input name="detail" maxlength="100" value="{{ member.detail or '' }}" required></label>
   <div class="buttons"><button>Save</button> <a href="{{ url_for('members.index') }}">Cancel</a></div>
 </form>
+{% if not is_new %}
+<form class="reset" method="post" action="{{ url_for('members.reset_password', member_id=request.view_args.member_id) }}" onsubmit="return confirm('Give this member a new password?')">
+  <button class="quiet">Reset password</button>
+</form>
+{% else %}<p class="empty">The member gets a login: the card number is the user name.</p>{% endif %}
 <script>
   // The labels follow the member type
   const type = document.getElementById("type");
