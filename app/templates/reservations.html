@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% block title %}Reservations{% endblock %}
+{% block content %}
+<h1>Reservations</h1>
+<form class="lend" method="post" action="{{ url_for('reservations.create') }}">
+  <label>Reserve
+    <select name="book_id" required>
+      <option value="">a book</option>
+      {% for b in books %}<option value="{{ b.book_id }}">{{ b.title }}</option>
+      {% endfor %}
+    </select>
+  </label>
+  <label>for
+    <select name="member_id" required>
+      <option value="">a member</option>
+      {% for m in members %}<option value="{{ m.member_id }}">{{ m.first_name }} {{ m.last_name }}</option>
+      {% endfor %}
+    </select>
+  </label>
+  <button>Reserve</button>
+</form>
+<p class="empty">Only books with no free copy are listed. Other books can be lent right away.</p>
+<div class="tabs">
+  {% for key, label in [('active', 'Active'), ('all', 'Everything')] %}
+  <a href="{{ url_for('reservations.index', show=key) }}" {% if show == key %}aria-current="true"{% endif %}>{{ label }}</a>
+  {% endfor %}
+</div>
+{% if reservations %}
+<div class="table"><table>
+  <thead><tr><th>Book</th><th>Member</th><th>Reserved</th><th>Status</th><th></th></tr></thead>
+  <tbody>
+  {% for r in reservations %}
+  <tr>
+    <td class="main wrap">{{ r.title }}</td>
+    <td>{{ r.first_name }} {{ r.last_name }}</td>
+    <td>{{ r.reservation_date|day }}</td>
+    <td>{% if r.status == 'ready' %}<strong>Ready</strong><small>Kept for this member</small>
+      {% elif r.status == 'waiting' %}Waiting<small>Number {{ r.place }} in line</small>
+      {% else %}{{ r.status|capitalize }}{% endif %}</td>
+    <td class="actions">
+      {% if r.status == 'ready' and r.copy_id %}
+      <form method="post" action="{{ url_for('loans.borrow') }}">
+        <input type="hidden" name="member_id" value="{{ r.member_id }}"><input type="hidden" name="copy_id" value="{{ r.copy_id }}">
+        <button class="quiet">Lend</button>
+      </form>
+      {% endif %}
+      {% if r.status in ('ready', 'waiting') %}
+      <form method="post" action="{{ url_for('reservations.cancel', reservation_id=r.reservation_id) }}" onsubmit="return confirm('Cancel this reservation?')">
+        <button class="link">Cancel</button>
+      </form>
+      {% endif %}
+    </td>
+  </tr>
+  {% endfor %}
+  </tbody>
+</table></div>
+{% else %}<p class="empty">Nobody is waiting for a book.</p>{% endif %}
+{% endblock %}
