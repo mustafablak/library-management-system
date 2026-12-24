@@ -14,7 +14,9 @@ ORDER = [
     "mustafa/02_sample_data.sql",
     "ilke/04_sample_loans.sql",
     "ilke/05_view_trigger.sql",
-    # Mustafa's view, trigger and queries go here
+    "mustafa/03_view.sql",
+    "mustafa/04_trigger.sql",
+    "mustafa/06_queries.sql",
     "ilke/06_queries.sql",
 ]
 
