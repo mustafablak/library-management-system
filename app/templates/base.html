@@ -9,15 +9,26 @@
 <body>
   <header>
     <a class="brand" href="{{ url_for('index') }}">Library</a>
+    {% if g.user %}
     <nav>
-      {% set page = request.blueprint %}
-      <a href="{{ url_for('index') }}" {% if request.endpoint == 'index' %}aria-current="page"{% endif %}>Shelf</a>
-      <a href="{{ url_for('books.index') }}" {% if page == 'books' %}aria-current="page"{% endif %}>Books</a>
-      <a href="{{ url_for('members.index') }}" {% if page == 'members' %}aria-current="page"{% endif %}>Members</a>
-      <a href="{{ url_for('loans.index') }}" {% if page == 'loans' %}aria-current="page"{% endif %}>Loans</a>
-      <a href="{{ url_for('reservations.index') }}" {% if page == 'reservations' %}aria-current="page"{% endif %}>Reservations</a>
-      <a href="{{ url_for('fines.index') }}" {% if page == 'fines' %}aria-current="page"{% endif %}>Fines</a>
+      {% if g.user.role == 'admin' %}
+      {% set links = [('index', 'Shelf'), ('books.index', 'Books'), ('members.index', 'Members'),
+                      ('loans.index', 'Loans'), ('reservations.index', 'Reservations'),
+                      ('fines.index', 'Fines'), ('reports.index', 'Reports'), ('history.index', 'History')] %}
+      {% else %}
+      {% set links = [('my.shelf', 'My shelf'), ('my.read', 'Books I’ve read'),
+                      ('my.fines', 'My fines'), ('catalogue.index', 'Catalogue')] %}
+      {% endif %}
+      {% for endpoint, label in links %}
+      {% set here = request.endpoint == endpoint or (g.user.role == 'admin' and endpoint != 'index' and request.blueprint == endpoint.split('.')[0]) %}
+      <a href="{{ url_for(endpoint) }}" {% if here %}aria-current="page"{% endif %}>{{ label }}</a>
+      {% endfor %}
     </nav>
+    <div class="who">
+      <a href="{{ url_for('auth.password') }}" title="Change password">{{ g.user.first_name or 'Librarian' }}</a>
+      <form method="post" action="{{ url_for('auth.logout') }}"><button class="link">Log out</button></form>
+    </div>
+    {% endif %}
   </header>
   <main>
     {% for category, message in get_flashed_messages(with_categories=true) %}

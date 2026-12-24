@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}Log in{% endblock %}
+{% block content %}
+<div class="login">
+  <div>
+    <h1>Come in, the shelves are open.</h1>
+    <form method="post">
+      <label>User name <input name="username" value="{{ username }}" autocomplete="username" required autofocus></label>
+      <label>Password <input type="password" name="password" autocomplete="current-password" required></label>
+      <button>Log in</button>
+    </form>
+    <p>New here? <a href="{{ url_for('register.index') }}">Get a library card</a></p>
+    <p class="empty">Members and librarians use the same door. If you forgot your password, ask at the desk.</p>
+  </div>
+  <ul class="shelf" aria-hidden="true">
+    {% for b in books %}
+    <li class="book cloth-{{ b.book_id % 6 }} size-{{ b.book_id % 4 }}"><span class="spine">{{ b.title }}</span></li>
+    {% endfor %}
+  </ul>
+</div>
+{% endblock %}

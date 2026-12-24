@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% block title %}Catalogue{% endblock %}
+{% block content %}
+<h1>Catalogue</h1>
+<form class="search wide" method="get">
+  <input type="search" name="q" value="{{ search }}" placeholder="Title, author or ISBN" aria-label="Search books">
+  <select name="category" aria-label="Category">
+    <option value="">All categories</option>
+    {% for c in categories %}<option value="{{ c.category_id }}" {% if c.category_id == category %}selected{% endif %}>{{ c.name }}</option>{% endfor %}
+  </select>
+  <button class="quiet">Search</button>
+</form>
+{% if books %}
+<div class="table"><table>
+  <thead><tr><th>Book</th><th>Category</th><th>Readers say</th><th></th></tr></thead>
+  <tbody>
+  {% for b in books %}
+  <tr>
+    <td class="main wrap">{{ b.title }}<small>{{ b.authors or 'Unknown author' }}{% if b.publication_year %}, {{ b.publication_year }}{% endif %}</small></td>
+    <td>{{ b.category }}</td>
+    <td>{% if b.stars %}{{ b.stars }} ★<small>{{ b.review_count }} {{ 'review' if b.review_count == 1 else 'reviews' }}</small>{% else %}<span class="empty">No reviews yet</span>{% endif %}</td>
+    <td class="actions">
+      {% if b.borrowed %}You have it
+      {% elif b.reserved %}Reserved for you
+      {% elif b.free_copies > 0 %}{{ b.free_copies }} on the shelf
+      {% elif g.user.role == 'member' %}
+      <form class="reserve" method="post" action="{{ url_for('catalogue.reserve', book_id=b.book_id) }}" data-title="{{ b.title }}"><input type="hidden" name="agreed" value="0"><button class="quiet">Reserve</button></form>
+      {% else %}None free{% endif %}
+    </td>
+  </tr>
+  {% endfor %}
+  </tbody>
+</table></div>
+{% else %}<p class="empty">No books found. Try part of the title or the author’s last name.</p>{% endif %}
+
+<dialog id="rules" aria-labelledby="rules-title">
+  <h2 id="rules-title">Before you reserve <span></span></h2>
+  <ul class="notes">
+    <li>When your turn comes, we keep the book for you for <strong>{{ rules.hold_hours }} hours</strong>.</li>
+    <li>After you borrow it, you have <strong>{{ rules.loan_days }} days</strong> to bring it back.</li>
+    <li class="late">If you do not return it within {{ rules.loan_days }} days, a fine of <strong>{{ rules.daily_fine }} TL per day</strong> starts.</li>
+  </ul>
+  <div class="buttons"><button type="button" id="accept">I accept, reserve it</button> <button type="button" class="quiet" id="refuse">Not now</button></div>
+</dialog>
+<script>
+  // The reservation is sent only after the member accepts the rules
+  const rules = document.getElementById("rules");
+  let waiting = null;
+  document.querySelectorAll("form.reserve").forEach(form => form.addEventListener("submit", event => {
+    event.preventDefault();
+    waiting = form;
+    rules.querySelector("h2 span").textContent = form.dataset.title;
+    rules.showModal();
+  }));
+  document.getElementById("accept").addEventListener("click", () => {
+    waiting.elements.agreed.value = "1";
+    waiting.submit();
+  });
+  document.getElementById("refuse").addEventListener("click", () => rules.close());
+</script>
+{% endblock %}

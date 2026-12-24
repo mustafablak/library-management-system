@@ -35,3 +35,10 @@ The final SQL script will be merged into `database/Database.sql`.
 2. Work on your own branch, then open a pull request to `main`.
 3. Do not change the agreed schema without telling the other member.
 4. Never commit the `.env` file.
+
+## How to run
+
+1. Run `database/Database.sql` in MySQL Workbench. It deletes `library_db` and builds it again.
+2. Copy `.env.example` as `.env` and write your MySQL password in it.
+3. Run `pip install -r requirements.txt` and then `python run.py`.
+4. Open `http://localhost:5000`. New members can register themselves. The demo accounts are written in `database/ilke/07_portal.sql`.

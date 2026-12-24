@@ -1,4 +1,5 @@
 import os
+import secrets
 
 from dotenv import load_dotenv
 from flask import Flask, render_template
@@ -9,7 +10,10 @@ from . import db
 def create_app():
     load_dotenv()
     app = Flask(__name__)
-    app.secret_key = os.getenv("SECRET_KEY", "dev-only-key")
+    # The key signs the login cookie. Without SECRET_KEY in .env a new one is
+    # made at every start, so users have to log in again after a restart.
+    app.secret_key = os.getenv("SECRET_KEY") or secrets.token_hex(32)
+    app.config["SESSION_COOKIE_SAMESITE"] = "Lax"
     app.teardown_appcontext(db.close_db)
 
     @app.template_filter("day")
@@ -22,13 +26,18 @@ def create_app():
         """1 -> 1 day, 5 -> 5 days"""
         return f"{count} day" if count == 1 else f"{count} days"
 
+    @app.template_filter("hour")
+    def hour(value):
+        """2026-12-24 16:40 -> 16:40 on 24 Dec"""
+        return f"{value:%H:%M} on {value.day} {value:%b}"
+
     # Each screen is a separate blueprint.
-    from . import books, fines, loans, members, reservations
-    app.register_blueprint(books.bp)
-    app.register_blueprint(members.bp)
-    app.register_blueprint(loans.bp)
-    app.register_blueprint(fines.bp)
-    app.register_blueprint(reservations.bp)
+    # New pages are open only to the admin (see auth.py).
+    from . import (auth, books, catalogue, fines, history, loans, members, my,
+                   register, reports, reservations)
+    for screen in (auth, books, catalogue, fines, history, loans, members, my,
+                   register, reports, reservations):
+        app.register_blueprint(screen.bp)
 
     @app.route("/")
     def index():

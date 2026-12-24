@@ -47,6 +47,11 @@ def execute(sql, params=()):
     return result
 
 
+def set_user(username):
+    """Tell the database who is working, so the triggers can write it to the log."""
+    execute("SET @app_user = %s", (username,))
+
+
 def commit():
     get_db().commit()
 

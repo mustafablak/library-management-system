@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block title %}Get a library card{% endblock %}
+{% block content %}
+<h1>Get a library card</h1>
+<form class="fields" method="post">
+  <label>First name <input name="first_name" maxlength="50" value="{{ member.first_name or '' }}" required></label>
+  <label>Last name <input name="last_name" maxlength="50" value="{{ member.last_name or '' }}" required></label>
+  <label>Email <input type="email" name="email" maxlength="100" value="{{ member.email or '' }}" required></label>
+  <label>Phone (optional) <input name="phone" maxlength="20" value="{{ member.phone or '' }}"></label>
+  <label>Member type
+    <select name="member_type" id="type">
+      <option value="student" {% if member.member_type == 'student' %}selected{% endif %}>Student</option>
+      <option value="staff" {% if member.member_type == 'staff' %}selected{% endif %}>Staff</option>
+    </select>
+  </label>
+  <label><span id="number-label">Student number</span> <input name="number" maxlength="20" value="{{ member.number or '' }}" required></label>
+  <label><span id="detail-label">Department</span> <input name="detail" maxlength="100" value="{{ member.detail or '' }}" required></label>
+  <label>User name <input name="username" minlength="3" maxlength="50" pattern="[A-Za-z0-9._\-]+" title="Letters, numbers, dot, dash or underscore" value="{{ member.username or '' }}" autocomplete="username" required></label>
+  <label>Password, at least {{ minimum }} characters <input type="password" name="password" minlength="{{ minimum }}" autocomplete="new-password" required></label>
+  <label>Password again <input type="password" name="again" minlength="{{ minimum }}" autocomplete="new-password" required></label>
+  <div class="buttons"><button>Create my account</button> <a href="{{ url_for('auth.login') }}">I already have one</a></div>
+</form>
+<script>
+  // The labels follow the member type
+  const type = document.getElementById("type");
+  function update() {
+    const student = type.value === "student";
+    document.getElementById("number-label").textContent = student ? "Student number" : "Staff number";
+    document.getElementById("detail-label").textContent = student ? "Department" : "Job title";
+  }
+  type.addEventListener("change", update);
+  update();
+</script>
+{% endblock %}

@@ -16,6 +16,9 @@ ORDER = [
     "ilke/05_view_trigger.sql",
     "mustafa/03_view.sql",
     "mustafa/04_trigger.sql",
+    "ilke/07_portal.sql",
+    "ilke/08_catalogue_view_trigger.sql",
+    "ilke/09_audit_log.sql",
     "mustafa/06_queries.sql",
     "ilke/06_queries.sql",
 ]

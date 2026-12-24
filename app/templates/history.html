@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}History{% endblock %}
+{% block content %}
+<h1>History</h1>
+<div class="tabs">
+  <a href="{{ url_for('history.index') }}" {% if not table %}aria-current="true"{% endif %}>Everything</a>
+  {% for t in tables %}<a href="{{ url_for('history.index', table=t) }}" {% if t == table %}aria-current="true"{% endif %}>{{ t|capitalize }}</a>
+  {% endfor %}
+</div>
+{% if rows %}
+<div class="table"><table>
+  <thead><tr><th>When</th><th>Who</th><th>What</th><th>Details</th></tr></thead>
+  <tbody>
+  {% for r in rows %}
+  <tr><td>{{ r.happened_at.strftime('%H:%M:%S') }}<small>{{ r.happened_at|day }}</small></td>
+    <td class="main">{{ r.username }}</td>
+    <td>{{ r.action|capitalize }}<small>{{ r.table_name }}, row {{ r.row_id }}</small></td>
+    <td class="wrap">{{ r.details }}</td></tr>
+  {% endfor %}
+  </tbody>
+</table></div>
+{% else %}<p class="empty">Nothing yet. Lend, return or reserve a book and it will appear here.</p>{% endif %}
+{% endblock %}
